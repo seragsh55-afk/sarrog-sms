@@ -1,0 +1,16 @@
+require('dotenv').config();
+const express = require('express');
+const mongoose = require('mongoose');
+const cors = require('cors');
+const path = require('path');
+const app = express();
+app.use(cors()); app.use(express.json()); app.use(express.urlencoded({ extended: true }));
+mongoose.connect(process.env.MONGO_URI).then(() => console.log('✅ Atlas connected')).catch(e => console.error('❌ DB error', e.message));
+app.use('/api/auth', require('./routes/auth'));
+app.use('/api/topup', require('./routes/topup'));
+app.use('/api/rentals', require('./routes/rentals'));
+app.use('/uploads', express.static('uploads'));
+app.use(express.static(path.join(__dirname, 'frontend')));
+require('./utils/cleanup');
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log(`🚀 Sarrog running on ${PORT}`));
